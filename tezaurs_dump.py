@@ -13,7 +13,7 @@ connection = None
 attribute_stats = Counter()
 dbname = None
 is_release = False
-warn_on_sr = False
+verbose_warns = False
 
 debuglist = set()
 # debuglist = set(['nekas'])
@@ -356,7 +356,7 @@ select entry_id, json_agg(distinct data->'Gram'->'Flags') sense_flags
                         del gram['StructuralRestrictions']
                         if gram.get('Divdabja veids'):
                             del gram['Divdabja veids']
-                    elif warn_on_sr:
+                    elif verbose_warns:
                         print(f'Nesaprasts SR: {sr} {row.lemma}')
                         nesaprastie += 1
 
@@ -556,9 +556,25 @@ def form_metadata():
 if __name__ == "__main__":
     latgalian = False
     filename = 'tezaurs_lexemes.jsonl'
-    if len(sys.argv) > 1 and sys.argv[1].lower() == 'latgalian':
-        latgalian = True
-        filename = 'tezaurs_latgalian.jsonl'
+    if len(sys.argv) > 1:
+        argv_lower = list(map(str.lower, sys.argv))
+        if 'latgalian' in argv_lower or '-latgalian' in argv_lower or '--latgalian' in argv_lower:
+            latgalian = True
+            filename = 'tezaurs_latgalian.jsonl'
+        if 'release' in argv_lower or '-release' in argv_lower or '--release' in argv_lower:
+            is_release = True
+        if 'warn' in argv_lower or '-warn' in argv_lower or '--warn' in argv_lower:
+            verbose_warns = True
+        if 'help' in argv_lower or '-help' in argv_lower or '--help' in argv_lower:
+            print("This is script for exporting Tēzaurs database to JSONL lexicon for Morphology.")
+            print("DB access parameters must be defined in db_config.py, see example given in db_config_sample.py")
+            print("Additional parameters are available (case insensitive, can have leading - or --:")
+            print("  latgalian - prints Latgalian lexicon instead of standard Latvian")
+            print("  release - uses tag from DB metadata as a lexicon version instead of DB name and current time")
+            print("  warn - turns on verbose warnings about structural restriction parsing")
+            print("  help - print this instead of anything else")
+            print("Pēteris Paikens, Lauma Pretkalniņa, AILab, IMCS, UL, 2026")
+            sys.exit()
 
     db_connect(latgalian=latgalian)
 
